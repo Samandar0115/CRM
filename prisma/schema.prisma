@@ -1,0 +1,285 @@
+// Verifix Clone — Multi-tenant workforce management schema
+// Scales to 1,000 branches and 100,000+ users.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum AttendanceStatus {
+  ON_TIME
+  LATE
+  EARLY_DEPARTURE
+  ABSENT
+  OVERTIME
+}
+
+enum PayrollStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+enum SubscriptionTier {
+  STARTER
+  GROWTH
+  ENTERPRISE
+}
+
+model Company {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  tier         SubscriptionTier @default(STARTER)
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  regions      Region[]
+  branches     Branch[]
+  users        User[]
+  departments  Department[]
+  positions    Position[]
+  shifts       Shift[]
+  penaltyRules PenaltyRule[]
+
+  @@index([slug])
+}
+
+model Region {
+  id        String   @id @default(cuid())
+  companyId String
+  name      String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branches  Branch[]
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+model Branch {
+  id              String           @id @default(cuid())
+  companyId       String
+  regionId        String?
+  name            String
+  code            String
+  latitude        Float
+  longitude       Float
+  radiusMeters    Int              @default(50)
+  allowedIPs      String[]         @default([])
+  timezone        String           @default("UTC")
+  active          Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  region          Region?          @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  users           User[]
+  attendanceLogs  AttendanceLog[]
+  curatorMappings CuratorMapping[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([regionId])
+}
+
+model Department {
+  id        String     @id @default(cuid())
+  companyId String
+  name      String
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  users     User[]
+  positions Position[]
+  createdAt DateTime   @default(now())
+
+  @@index([companyId])
+}
+
+model Position {
+  id           String      @id @default(cuid())
+  companyId    String
+  departmentId String?
+  title        String
+  baseHourly   Decimal     @default(0) @db.Decimal(12, 2)
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  users        User[]
+  createdAt    DateTime    @default(now())
+
+  @@index([companyId])
+}
+
+model User {
+  id              String           @id @default(cuid())
+  companyId       String
+  email           String
+  passwordHash    String
+  fullName        String
+  role            Role             @default(EMPLOYEE)
+  status          UserStatus       @default(ACTIVE)
+  branchId        String?
+  departmentId    String?
+  positionId      String?
+  faceTemplateId  String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branch          Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  department      Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  position        Position?        @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  schedules       Schedule[]
+  attendanceLogs  AttendanceLog[]
+  payrollReports  PayrollReport[]
+  curatorMappings CuratorMapping[] @relation("CuratorUser")
+  sessions        Session[]
+  auditLogs       AuditLog[]
+
+  @@unique([companyId, email])
+  @@index([companyId, role])
+  @@index([branchId])
+  @@index([departmentId])
+}
+
+model CuratorMapping {
+  id        String   @id @default(cuid())
+  curatorId String
+  branchId  String
+  createdAt DateTime @default(now())
+  curator   User     @relation("CuratorUser", fields: [curatorId], references: [id], onDelete: Cascade)
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([curatorId, branchId])
+  @@index([curatorId])
+  @@index([branchId])
+}
+
+model Shift {
+  id                  String     @id @default(cuid())
+  companyId           String
+  name                String
+  startTime           String // "HH:mm"
+  endTime             String // "HH:mm"
+  gracePeriodMinutes  Int        @default(5)
+  isNightShift        Boolean    @default(false)
+  overtimeAfterHours  Float      @default(8)
+  company             Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  schedules           Schedule[]
+  createdAt           DateTime   @default(now())
+
+  @@index([companyId])
+}
+
+model Schedule {
+  id        String   @id @default(cuid())
+  userId    String
+  shiftId   String
+  date      DateTime @db.Date
+  isRestDay Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shift     Shift    @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model AttendanceLog {
+  id              String           @id @default(cuid())
+  userId          String
+  branchId        String
+  clockIn         DateTime
+  clockOut        DateTime?
+  ipAddress       String?
+  latitude        Float?
+  longitude       Float?
+  distanceMeters  Float?
+  verifiedByFace  Boolean          @default(false)
+  faceScore       Float?
+  status          AttendanceStatus
+  minutesLate     Int              @default(0)
+  minutesEarly    Int              @default(0)
+  workedMinutes   Int              @default(0)
+  overtimeMinutes Int              @default(0)
+  notes           String?
+  createdAt       DateTime         @default(now())
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch          Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clockIn])
+  @@index([branchId, clockIn])
+  @@index([status])
+}
+
+model PenaltyRule {
+  id              String  @id @default(cuid())
+  companyId       String
+  minMinutesLate  Int
+  deductionAmount Decimal @db.Decimal(12, 2)
+  description     String?
+  company         Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+model PayrollReport {
+  id          String        @id @default(cuid())
+  userId      String
+  periodStart DateTime      @db.Date
+  periodEnd   DateTime      @db.Date
+  month       String // "YYYY-MM"
+  baseEarned  Decimal       @db.Decimal(14, 2)
+  overtimePay Decimal       @default(0) @db.Decimal(14, 2)
+  deductions  Decimal       @default(0) @db.Decimal(14, 2)
+  finalPayout Decimal       @db.Decimal(14, 2)
+  status      PayrollStatus @default(DRAFT)
+  generatedAt DateTime      @default(now())
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@index([userId])
+  @@index([month])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ip        String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
