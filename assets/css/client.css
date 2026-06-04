@@ -4,6 +4,9 @@
 
 .client-body { min-height: 100vh; }
 
+/* hidden atributini hech qachon flex/grid bekor qilmasin */
+[hidden] { display: none !important; }
+
 .client-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 32px; margin: 18px;
