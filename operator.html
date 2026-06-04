@@ -91,6 +91,8 @@
         <div style="display:flex; gap:8px; margin-bottom: 10px">
           <a class="ghost-btn" href="/" style="flex:1; text-align:center; font-size:11px">↗ Mijoz</a>
           <a class="ghost-btn" href="/admin" style="flex:1; text-align:center; font-size:11px">↗ Admin</a>
+          <button class="ghost-btn" onclick="LOGIFLOW_AUTH.logout('/operator')"
+                  style="flex:0 0 auto; font-size:11px" title="Chiqish">⤴</button>
         </div>
         <div class="user-card">
           <div class="user-ava" aria-hidden="true">AS</div>
@@ -223,6 +225,22 @@
   <template id="tpl-settings"></template>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    LOGIFLOW_AUTH.require('operator', {
+      title: 'Operator panel — kirish',
+      subtitle: 'Foydalanuvchi nomi va parolingiz bilan kiring'
+    }).then(user => {
+      const info = document.querySelector('.user-info');
+      const ava  = document.querySelector('.user-ava');
+      if (info) {
+        info.querySelector('strong').textContent = user.username;
+        info.querySelector('span').textContent =
+          user.role === 'admin' ? 'Administrator' : 'Operator';
+      }
+      if (ava) ava.textContent = user.username.slice(0, 2).toUpperCase();
+    });
+  </script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/pages.js"></script>
   <script src="assets/js/app.js"></script>

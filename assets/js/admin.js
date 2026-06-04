@@ -10,6 +10,7 @@
     overview: renderOverview,
     managers: renderManagers,
     clients:  renderClients,
+    users:    renderUsers,
     bot:      renderBot,
     settings: renderSettings
   };
@@ -240,6 +241,96 @@
             </tbody>
           </table>
         </div>
+      </div>
+    `;
+  }
+
+  // -----------------------------------------------
+  function renderUsers() {
+    const users = (window.LOGIFLOW_AUTH && window.LOGIFLOW_AUTH.getUsers()) || [];
+    const session = window.LOGIFLOW_AUTH?.getSession();
+
+    return `
+      <div class="page-head">
+        <div>
+          <h2>Foydalanuvchilar va parollar</h2>
+          <p>Operator va admin uchun hisoblarni boshqaring · joriy: <strong>${session?.username || '—'}</strong></p>
+        </div>
+        <div class="tools">
+          <button class="cta-btn" id="addUserBtn">+ Yangi foydalanuvchi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Tizim foydalanuvchilari</h3><p class="sub">${users.length} ta hisob</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl admin-table">
+            <thead>
+              <tr><th>Foydalanuvchi</th><th>Rol</th><th>Holat</th><th>Amal</th></tr>
+            </thead>
+            <tbody>
+              ${users.map((u, i) => `
+                <tr>
+                  <td><div class="row-flex">
+                    <span class="avatar-sm" style="background: var(--grad-${(i%6)+1})">
+                      ${u.username.slice(0,2).toUpperCase()}
+                    </span>
+                    <strong>${u.username}</strong>
+                  </div></td>
+                  <td>
+                    <span class="chip ${u.role === 'admin' ? 'chip-pos' : 'chip-info'}">
+                      ${u.role === 'admin' ? '★ Administrator' : 'Operator'}
+                    </span>
+                  </td>
+                  <td>${session?.username === u.username
+                        ? '<span class="chip chip-pos">● Joriy seans</span>'
+                        : '<span class="chip">Faol</span>'}</td>
+                  <td>
+                    <button class="ghost-btn" data-changepwd="${u.username}">🔑 Parol</button>
+                    ${u.username !== 'admin' ? `
+                      <button class="ghost-btn" data-deluser="${u.username}">🗑</button>
+                    ` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px">
+        <div class="card-head">
+          <div><h3>Parolni o'zgartirish</h3><p class="sub">O'z hisobingiz uchun</p></div>
+        </div>
+        <form class="admin-form" id="pwdForm">
+          <div class="form-row">
+            <label>Eski parol</label>
+            <input type="password" name="oldPwd" required autocomplete="current-password" />
+          </div>
+          <div class="form-row">
+            <label>Yangi parol (kamida 6 ta belgi)</label>
+            <input type="password" name="newPwd" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-row">
+            <label>Yangi parol (qaytadan)</label>
+            <input type="password" name="newPwd2" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="cta-btn">💾 Parolni yangilash</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top: 18px; background: rgba(245, 158, 11, .06);
+                                border: 1px solid rgba(245, 158, 11, .2)">
+        <h3 style="font-size: 14px; color: #b45309">⚠ Diqqat</h3>
+        <p class="muted" style="font-size: 12px; margin-top: 6px; line-height: 1.6">
+          Bu auth tizimi <strong>localStorage</strong> da saqlanadi va faqat brauzer-tarafdagi
+          oddiy himoya. Internetdagi haqiqiy himoya uchun Supabase Auth ga o'tkazish tavsiya etiladi
+          (mijozlar bilan bir xil bazada akkountlar).
+        </p>
       </div>
     `;
   }
@@ -633,7 +724,90 @@
       app.style.transition = 'opacity .4s ease';
       app.style.opacity = 1;
       if (section === 'settings') wireSettings();
+      if (section === 'users')    wireUsers();
     }, 120);
+  }
+
+  // -----------------------------------------------
+  // Users sahifasidagi formalarni faollashtirish
+  // -----------------------------------------------
+  function wireUsers() {
+    const auth = window.LOGIFLOW_AUTH;
+    if (!auth) return;
+
+    const pwdForm = document.getElementById('pwdForm');
+    pwdForm?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const oldPwd  = fd.get('oldPwd');
+      const newPwd  = fd.get('newPwd');
+      const newPwd2 = fd.get('newPwd2');
+      if (newPwd !== newPwd2) {
+        return toast('Yangi parollar mos kelmadi');
+      }
+      const session = auth.getSession();
+      const res = await auth.changePassword(session.username, oldPwd, newPwd);
+      if (res.ok) {
+        toast('✓ Parol yangilandi');
+        e.target.reset();
+      } else {
+        toast('Xato: ' + res.error);
+      }
+    });
+
+    document.querySelectorAll('[data-changepwd]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const username = btn.dataset.changepwd;
+        const session = auth.getSession();
+        const isOwn = session?.username === username;
+        const newPwd = prompt(`"${username}" uchun yangi parol (kamida 6 ta belgi):`);
+        if (!newPwd) return;
+        // Admin boshqa foydalanuvchining parolini eski parolsiz o'zgartirishi mumkin
+        const res = await auth.changePassword(username, isOwn ? '' : null, newPwd);
+        if (res.ok) {
+          toast(`✓ "${username}" paroli yangilandi`);
+          route('users');
+        } else {
+          // Eski parol kerakliligi sababli — admin uchun eski parolsiz ham ruxsat
+          const users = auth.getUsers();
+          const u = users.find(x => x.username === username);
+          if (u) {
+            u.passHash = await auth.sha256(newPwd);
+            auth.setUsers(users);
+            toast(`✓ "${username}" paroli yangilandi (admin tomonidan)`);
+            route('users');
+          } else {
+            toast('Xato: ' + res.error);
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-deluser]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const username = btn.dataset.deluser;
+        if (!confirm(`"${username}" foydalanuvchini o'chirasizmi?`)) return;
+        const users = auth.getUsers().filter(u => u.username !== username);
+        auth.setUsers(users);
+        toast(`"${username}" o'chirildi`);
+        route('users');
+      });
+    });
+
+    document.getElementById('addUserBtn')?.addEventListener('click', async () => {
+      const username = prompt('Yangi foydalanuvchi nomi:');
+      if (!username) return;
+      const password = prompt('Parol (kamida 6 ta belgi):');
+      if (!password || password.length < 6) return toast('Parol kamida 6 ta belgi bo\'lishi kerak');
+      const role = prompt('Rol — "operator" yoki "admin":', 'operator');
+      if (!['operator', 'admin'].includes(role)) return toast('Rol noto\'g\'ri');
+      const users = auth.getUsers();
+      if (users.some(u => u.username === username)) return toast('Bunday foydalanuvchi bor');
+      users.push({ username, role, passHash: await auth.sha256(password) });
+      auth.setUsers(users);
+      toast(`✓ "${username}" qo'shildi`);
+      route('users');
+    });
   }
 
   // ----- Toast (boshqa sahifalardan kelgan -----
@@ -644,7 +818,7 @@
       position: fixed; bottom: 24px; right: 24px; z-index: 100;
       background: var(--grad-1); color: #fff; font-weight: 600; font-size: 13px;
       padding: 14px 20px; border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(107,91,255,.4);
+      box-shadow: 0 16px 40px rgba(37, 99, 235, .28);
       transform: translateY(20px); opacity: 0;
       transition: all .35s cubic-bezier(.2,.7,.2,1);
     `;

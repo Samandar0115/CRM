@@ -27,7 +27,7 @@ function spark(values, color) {
 }
 
 function kpiCard(k) {
-  const colors = { 1: '#6b5bff', 2: '#11c5cf', 3: '#ff7a59', 4: '#a855f7', 5: '#2ee6a8', 6: '#a855f7' };
+  const colors = { 1: '#2563eb', 2: '#06b6d4', 3: '#3b82f6', 4: '#4f46e5', 5: '#0ea5e9', 6: '#1e40af' };
   return `
     <div class="kpi tilt" style="--g: var(--grad-${k.grad})">
       <div class="kpi-spot"></div>
@@ -38,7 +38,7 @@ function kpiCard(k) {
         <span class="chip ${k.deltaUp ? 'chip-pos' : 'chip-neg'}">${k.deltaUp ? '▲' : '▼'} ${k.delta}</span>
         <span>${k.meta}</span>
       </div>
-      ${spark(k.spark, colors[k.grad] || '#6b5bff')}
+      ${spark(k.spark, colors[k.grad] || '#2563eb')}
     </div>`;
 }
 

@@ -94,7 +94,7 @@
     document.getElementById('clientCompany').textContent = currentClient.company || '';
 
     const seg = currentClient.segment || 'Silver';
-    const segColors = { Platinum: '#a855f7', Gold: '#f59e0b', Silver: '#94a3b8' };
+    const segColors = { Platinum: '#1e40af', Gold: '#2563eb', Silver: '#64748b' };
     const chip = document.getElementById('segmentChip');
     chip.textContent = `★ ${seg}`;
     chip.style.background = (segColors[seg] || '#888') + '22';
@@ -271,7 +271,7 @@
       position: fixed; bottom: 24px; right: 24px; z-index: 100;
       background: var(--grad-1); color: #fff; font-weight: 600; font-size: 13px;
       padding: 14px 20px; border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(107,91,255,.4);
+      box-shadow: 0 16px 40px rgba(37, 99, 235, .28);
       transform: translateY(20px); opacity: 0;
       transition: all .35s cubic-bezier(.2,.7,.2,1);
     `;

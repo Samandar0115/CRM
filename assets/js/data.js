@@ -8,13 +8,13 @@ const CRM = {
 
   departments: [
     { id: "logistics",  name: "Logistika",   members: 38, openTasks: 24, satisfaction: 88, grad: 1,
-      icon: "⊛", glyph: "L", color: "#6b5bff", desc: "Yuk tashish, marshrutlar, transport" },
+      icon: "⊛", glyph: "L", color: "#2563eb", desc: "Yuk tashish, marshrutlar, transport" },
     { id: "callcenter", name: "Call markaz", members: 42, openTasks: 31, satisfaction: 92, grad: 3,
-      icon: "⊕", glyph: "C", color: "#ff7a59", desc: "Mijozlar bilan ishlash, qo'ng'iroqlar" },
+      icon: "⊕", glyph: "C", color: "#3b82f6", desc: "Mijozlar bilan ishlash, qo'ng'iroqlar" },
     { id: "it",         name: "IT bo'limi",  members: 11, openTasks: 9,  satisfaction: 95, grad: 2,
-      icon: "⊡", glyph: "I", color: "#2ee6a8", desc: "Tizim, dasturlar, infratuzilma" },
+      icon: "⊡", glyph: "I", color: "#06b6d4", desc: "Tizim, dasturlar, infratuzilma" },
     { id: "finance",    name: "Moliya",      members: 9,  openTasks: 7,  satisfaction: 90, grad: 6,
-      icon: "⊜", glyph: "M", color: "#a855f7", desc: "Hisob-kitob, to'lovlar, bujet" }
+      icon: "⊜", glyph: "M", color: "#4f46e5", desc: "Hisob-kitob, to'lovlar, bujet" }
   ],
 
   kpis: [
@@ -204,9 +204,9 @@ const CRM = {
   ],
 
   b2bSegments: {
-    Platinum: { color: "#a855f7", grad: 4, bonusMultiplier: 1.5 },
-    Gold:     { color: "#f59e0b", grad: 3, bonusMultiplier: 1.2 },
-    Silver:   { color: "#94a3b8", grad: 2, bonusMultiplier: 1.0 }
+    Platinum: { color: "#1e40af", grad: 6, bonusMultiplier: 1.5 },
+    Gold:     { color: "#2563eb", grad: 1, bonusMultiplier: 1.2 },
+    Silver:   { color: "#64748b", grad: 2, bonusMultiplier: 1.0 }
   }
 };
 

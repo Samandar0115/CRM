@@ -35,12 +35,14 @@
       <a href="#overview" class="nav-pill active" data-section="overview">Umumiy</a>
       <a href="#managers" class="nav-pill" data-section="managers">Menejerlar</a>
       <a href="#clients" class="nav-pill" data-section="clients">Mijozlar</a>
+      <a href="#users" class="nav-pill" data-section="users">Foydalanuvchilar</a>
       <a href="#bot" class="nav-pill" data-section="bot">Bot</a>
       <a href="#settings" class="nav-pill" data-section="settings">Sozlamalar</a>
     </nav>
     <div class="client-actions">
-      <a href="/operator" class="ghost-btn">↗ Operator panel</a>
-      <a href="/" class="ghost-btn">↗ Mijoz sayti</a>
+      <a href="/operator" class="ghost-btn">↗ Operator</a>
+      <a href="/" class="ghost-btn">↗ Mijoz</a>
+      <button class="ghost-btn" onclick="LOGIFLOW_AUTH.logout('/admin')">⤴ Chiqish</button>
     </div>
   </header>
 
@@ -51,6 +53,13 @@
   </main>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    LOGIFLOW_AUTH.require('admin', {
+      title: 'Admin panel — kirish',
+      subtitle: 'Faqat administrator huquqi bilan kiring'
+    });
+  </script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>
