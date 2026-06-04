@@ -118,8 +118,127 @@ const CRM = {
     { type: "fin",    grad: 6, who: "Bobomurodov O.", what: "INV-7841 to'lovini qabul qildi", time: "32 daq oldin" },
     { type: "it",     grad: 4, who: "Jalolov K.", what: "Backup tizimida joy bo'shatdi", time: "1 soat oldin" },
     { type: "ticket", grad: 1, who: "Saidova N.", what: "T-2834 ni Moliyaga uzatdi", time: "1 soat oldin" }
-  ]
+  ],
+
+  // ============================================
+  // B2B Key Account Management
+  // Menejerga biriktirilgan VIP mijozlar bazasi
+  // ============================================
+  b2bManager: {
+    name: "Abdullayev Samandar",
+    role: "Bosh hisob menejeri",
+    portfolio: 100,           // biriktirilgan mijozlar soni
+    baseBonus: 12_000_000,    // so'm
+    kpiPerPercent: 350_000,   // 1% o'sish = +350k bonus
+    targetGrowth: 8           // foiz
+  },
+
+  b2bClients: [
+    { id: "B2B-001", name: "Yusupov Otabek",   company: "MakroLogist Group",       segment: "Platinum",
+      needs: "Tezkor yetkazib berish, ertaga ertalabgacha",
+      idealPrice: "9 200 — 11 500 so'm/kg", lastContact: "1 kun oldin",
+      prevVolume: 142, currVolume: 168, prevRevenue: 1_320, currRevenue: 1_580, init: "YO", grad: 1 },
+    { id: "B2B-002", name: "Karimova Dilnoza", company: "Asaxa Foods LLC",         segment: "Gold",
+      needs: "Sovutgich transport, 4°C rejim",
+      idealPrice: "12 000 — 14 000 so'm/kg", lastContact: "3 soat oldin",
+      prevVolume: 88,  currVolume: 96,  prevRevenue: 1_056, currRevenue: 1_344, init: "KD", grad: 3 },
+    { id: "B2B-003", name: "Rashidov Akmal",   company: "Sharq Yo'llari",          segment: "Platinum",
+      needs: "Haftada 3 marta Toshkent-Buxoro yo'nalishi",
+      idealPrice: "Kelishilgan tarif", lastContact: "Bugun",
+      prevVolume: 210, currVolume: 196, prevRevenue: 2_310, currRevenue: 2_158, init: "RA", grad: 6 },
+    { id: "B2B-004", name: "Olimov Jasur",     company: "Texnopark Solutions",     segment: "Silver",
+      needs: "Mo'rt elektronika, ehtiyotkorlik bilan",
+      idealPrice: "15 000 so'm/kg dan", lastContact: "5 kun oldin",
+      prevVolume: 42,  currVolume: 48,  prevRevenue: 630,   currRevenue: 720, init: "OJ", grad: 2 },
+    { id: "B2B-005", name: "Hasanova Nigora",  company: "Bekobod Industries",      segment: "Gold",
+      needs: "Yirik konteynerlar, 20+ tonna",
+      idealPrice: "8 500 so'm/kg",      lastContact: "Bugun",
+      prevVolume: 165, currVolume: 192, prevRevenue: 1_402, currRevenue: 1_632, init: "HN", grad: 4 },
+    { id: "B2B-006", name: "Saidov Mirzo",     company: "Andijon Agro Export",     segment: "Platinum",
+      needs: "Eksport hujjatlari + bojxona yordami",
+      idealPrice: "Eksport tarifi",     lastContact: "Kecha",
+      prevVolume: 280, currVolume: 312, prevRevenue: 3_080, currRevenue: 3_432, init: "SM", grad: 5 },
+    { id: "B2B-007", name: "Mirzayev Bobur",   company: "Farg'ona Tekstil",        segment: "Gold",
+      needs: "Quruq yuk, oddiy karton",
+      idealPrice: "7 000 so'm/kg",      lastContact: "2 kun oldin",
+      prevVolume: 124, currVolume: 131, prevRevenue: 868,   currRevenue: 917, init: "MB", grad: 1 },
+    { id: "B2B-008", name: "Yo'ldosheva Sevara", company: "Toshkent Trade House",  segment: "Silver",
+      needs: "Haftalik kichik partiyalar",
+      idealPrice: "Standart",            lastContact: "1 hafta oldin",
+      prevVolume: 36,  currVolume: 34,  prevRevenue: 432,   currRevenue: 408, init: "YS", grad: 3 },
+    { id: "B2B-009", name: "Tursunov Doniyor", company: "Xiva Hunarmandchilik",    segment: "Gold",
+      needs: "Mo'rt buyumlar, qadoq kerak",
+      idealPrice: "13 500 so'm/kg",      lastContact: "Bugun",
+      prevVolume: 58,  currVolume: 71,  prevRevenue: 783,   currRevenue: 958, init: "TD", grad: 6 },
+    { id: "B2B-010", name: "Jalilov Komron",   company: "Namangan Foods",          segment: "Platinum",
+      needs: "Tungi reyslar, 22:00 — 06:00",
+      idealPrice: "Kelishilgan tarif",   lastContact: "4 soat oldin",
+      prevVolume: 198, currVolume: 226, prevRevenue: 2_376, currRevenue: 2_712, init: "JK", grad: 2 },
+    { id: "B2B-011", name: "Abdullayeva Madina", company: "Samarqand Marble",      segment: "Silver",
+      needs: "Og'ir yuk, kran kerak",
+      idealPrice: "Ton/km",              lastContact: "6 kun oldin",
+      prevVolume: 24,  currVolume: 29,  prevRevenue: 360,   currRevenue: 435, init: "AM", grad: 4 },
+    { id: "B2B-012", name: "Qodirov Sherzod",  company: "Toshkent Med Supply",     segment: "Platinum",
+      needs: "Tibbiy yuk, kafolatli yetkazib berish",
+      idealPrice: "Premium tarif",        lastContact: "1 soat oldin",
+      prevVolume: 88,  currVolume: 104, prevRevenue: 1_320, currRevenue: 1_560, init: "QS", grad: 5 }
+  ],
+
+  // Mijoz dashboarddan "Menejerga qo'ng'iroq qiling" tugmasini bosganda
+  // navbatga tushadigan so'rovlar
+  callRequests: [
+    { id: "CR-1041", clientId: "B2B-003", reason: "Kechikkan yuk haqida shoshilinch",
+      created: "3 daqiqa oldin", priority: "urgent", status: "pending" },
+    { id: "CR-1040", clientId: "B2B-001", reason: "Yangi shartnoma muhokamasi",
+      created: "12 daqiqa oldin", priority: "high",   status: "pending" },
+    { id: "CR-1039", clientId: "B2B-012", reason: "Premium tarifni yangilash",
+      created: "28 daqiqa oldin", priority: "high",   status: "pending" },
+    { id: "CR-1038", clientId: "B2B-005", reason: "Konteyner buyurtmasi (+5 ta)",
+      created: "1 soat oldin",    priority: "medium", status: "pending" },
+    { id: "CR-1037", clientId: "B2B-010", reason: "Tungi reys jadvalini muhokama qilish",
+      created: "2 soat oldin",    priority: "medium", status: "pending" },
+    { id: "CR-1036", clientId: "B2B-002", reason: "Sovutgich rejimi nosozligi",
+      created: "Bugun, 09:14",     priority: "high",   status: "resolved" },
+    { id: "CR-1035", clientId: "B2B-009", reason: "Qadoq materiali yetishmovchiligi",
+      created: "Kecha, 16:42",      priority: "low",   status: "resolved" }
+  ],
+
+  b2bSegments: {
+    Platinum: { color: "#a855f7", grad: 4, bonusMultiplier: 1.5 },
+    Gold:     { color: "#f59e0b", grad: 3, bonusMultiplier: 1.2 },
+    Silver:   { color: "#94a3b8", grad: 2, bonusMultiplier: 1.0 }
+  }
 };
+
+// ============================================
+// B2B Helpers — KPI avtomatik hisoblash
+// ============================================
+function b2bGrowthPct(c) {
+  if (!c.prevVolume) return 0;
+  return ((c.currVolume - c.prevVolume) / c.prevVolume) * 100;
+}
+function b2bPortfolioGrowth() {
+  const prev = CRM.b2bClients.reduce((s, c) => s + c.prevVolume, 0);
+  const curr = CRM.b2bClients.reduce((s, c) => s + c.currVolume, 0);
+  return { prev, curr, pct: ((curr - prev) / prev) * 100 };
+}
+function b2bRevenueTotals() {
+  const prev = CRM.b2bClients.reduce((s, c) => s + c.prevRevenue, 0);
+  const curr = CRM.b2bClients.reduce((s, c) => s + c.currRevenue, 0);
+  return { prev, curr, pct: ((curr - prev) / prev) * 100 };
+}
+function b2bManagerBonus() {
+  const m = CRM.b2bManager;
+  const growth = b2bPortfolioGrowth().pct;
+  const bonus = m.baseBonus + Math.max(0, growth) * m.kpiPerPercent;
+  return { growth, bonus, target: m.targetGrowth };
+}
+function b2bPendingRequests() {
+  return CRM.callRequests.filter(r => r.status === 'pending');
+}
+function b2bClientById(id) {
+  return CRM.b2bClients.find(c => c.id === id);
+}
 
 // Helpers
 function gradVar(n){ return `var(--grad-${n})`; }

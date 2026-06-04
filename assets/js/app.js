@@ -164,4 +164,11 @@
       document.getElementById('loader').classList.add('hidden');
     }, 700);
   });
+
+  // ---------- B2B pending requests badge ----------
+  const b2bBadge = document.getElementById('b2bBadge');
+  if (b2bBadge && typeof b2bPendingRequests === 'function') {
+    const n = b2bPendingRequests().length;
+    if (n > 0) { b2bBadge.textContent = n; b2bBadge.style.display = ''; }
+  }
 })();

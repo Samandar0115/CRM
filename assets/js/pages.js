@@ -655,6 +655,270 @@ PAGES.finance = function () {
 };
 
 // =========================================================
+// B2B KEY ACCOUNT MANAGEMENT
+// =========================================================
+PAGES.b2b = function () {
+  const portfolio = b2bPortfolioGrowth();
+  const revenue   = b2bRevenueTotals();
+  const kpi       = b2bManagerBonus();
+  const pending   = b2bPendingRequests();
+  const mgr       = CRM.b2bManager;
+
+  const selectedId = (window._b2bSelected) || pending[0]?.clientId || CRM.b2bClients[0].id;
+  const client = b2bClientById(selectedId) || CRM.b2bClients[0];
+  const segMeta = CRM.b2bSegments[client.segment];
+
+  // Mijozlarni sotib olish hajmi o'sishi bo'yicha tartiblash
+  const ranked = [...CRM.b2bClients].sort((a, b) => b2bGrowthPct(b) - b2bGrowthPct(a));
+
+  const requestsHtml = pending.length ? pending.map(r => {
+    const c = b2bClientById(r.clientId);
+    const p = prio(r.priority);
+    const isActive = r.clientId === selectedId;
+    return `
+      <div class="activity b2b-req ${isActive ? 'b2b-req-active' : ''}" onclick="selectB2BClient('${c.id}')">
+        <div class="activity-dot" style="background: var(--grad-${c.grad})">${c.init}</div>
+        <div class="activity-body">
+          <p><strong>${c.name}</strong> <span class="muted" style="font-size:11px">· ${c.company}</span></p>
+          <p class="meta">${r.reason}</p>
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center">
+            <span class="chip ${p.cls}" style="font-size:10px; padding:2px 8px">${p.label}</span>
+            <span class="muted" style="font-size:11px">${r.created}</span>
+          </div>
+        </div>
+        <button class="cta-btn" style="padding:8px 12px; font-size:11px" onclick="event.stopPropagation(); resolveB2BRequest('${r.id}')">☎ Qo'ng'iroq</button>
+      </div>`;
+  }).join('') : `<div class="empty" style="padding: 40px"><p>Yangi so'rovlar yo'q · barchasi hal qilindi 🎉</p></div>`;
+
+  // Client tafsilot kartochkasi: 12 oylik soxta dinamika
+  const months = ['Iyl','Avg','Sen','Okt','Noy','Dek','Yan','Fev','Mar','Apr','May','Iyn'];
+  const synth = months.map((_, i) => {
+    const t = i / (months.length - 1);
+    const base = client.prevVolume;
+    const noise = Math.sin((client.id.charCodeAt(4) + i) * 1.7) * (base * 0.08);
+    const target = client.currVolume;
+    return Math.round(base + (target - base) * t + noise);
+  });
+  const maxV = Math.max(...synth);
+  const barsHtml = synth.map((v, i) => `
+    <div class="bar" data-val="${v}" style="height: ${(v/maxV)*100}%; --g: var(--grad-${client.grad})"></div>
+  `).join('');
+  const xHtml = months.map(m => `<span>${m}</span>`).join('');
+
+  const cg = b2bGrowthPct(client);
+  const cgChip = cg >= 0 ? `<span class="chip chip-pos">▲ +${cg.toFixed(1)}%</span>` : `<span class="chip chip-neg">▼ ${cg.toFixed(1)}%</span>`;
+
+  // Top 5 ranked clients
+  const rankedHtml = ranked.slice(0, 6).map((c, i) => {
+    const g = b2bGrowthPct(c);
+    const gChip = g >= 0 ? `<span class="chip chip-pos" style="font-size:10px">▲ ${g.toFixed(1)}%</span>`
+                         : `<span class="chip chip-neg" style="font-size:10px">▼ ${g.toFixed(1)}%</span>`;
+    return `
+      <div class="activity" onclick="selectB2BClient('${c.id}')" style="cursor:pointer">
+        <div class="activity-dot" style="background: var(--grad-${c.grad})">${c.init}</div>
+        <div class="activity-body">
+          <p><strong>${c.name}</strong></p>
+          <p class="meta">${c.company} · ${c.segment}</p>
+        </div>
+        ${gChip}
+      </div>`;
+  }).join('');
+
+  // Update sidebar badge
+  setTimeout(() => {
+    const badge = document.getElementById('b2bBadge');
+    if (badge) {
+      badge.textContent = pending.length || '';
+      badge.style.display = pending.length ? '' : 'none';
+    }
+  }, 50);
+
+  const fmt = (n) => n.toLocaleString('uz-UZ');
+
+  return `
+    <div class="page-head">
+      <div>
+        <h2>B2B Key Account Management</h2>
+        <p>${mgr.name} · ${mgr.role} · ${mgr.portfolio} ta VIP mijoz biriktirilgan</p>
+      </div>
+      <div class="tools">
+        <span class="chip ${kpi.growth >= kpi.target ? 'chip-pos' : 'chip-warn'}">
+          ${kpi.growth >= 0 ? '▲' : '▼'} ${kpi.growth.toFixed(1)}% o'sish · maqsad ${kpi.target}%
+        </span>
+        <button class="ghost-btn">⤓ Portfolio eksport</button>
+        <button class="cta-btn">+ Yangi mijoz biriktirish</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi tilt" style="--g: var(--grad-4)">
+        <div class="kpi-spot"></div><div class="kpi-icon">♛</div>
+        <p class="kpi-title">Portfel hajmi (ton)</p>
+        <p class="kpi-value">${fmt(portfolio.curr)}</p>
+        <div class="kpi-meta">
+          <span class="chip ${portfolio.pct >= 0 ? 'chip-pos' : 'chip-neg'}">
+            ${portfolio.pct >= 0 ? '▲' : '▼'} ${portfolio.pct.toFixed(1)}%
+          </span>
+          <span>O'tgan oyga · ${fmt(portfolio.prev)} t edi</span>
+        </div>
+      </div>
+      <div class="kpi tilt" style="--g: var(--grad-6)">
+        <div class="kpi-spot"></div><div class="kpi-icon">₿</div>
+        <p class="kpi-title">Portfel aylanmasi</p>
+        <p class="kpi-value">${fmt(revenue.curr)} mln</p>
+        <div class="kpi-meta">
+          <span class="chip ${revenue.pct >= 0 ? 'chip-pos' : 'chip-neg'}">
+            ${revenue.pct >= 0 ? '▲' : '▼'} ${revenue.pct.toFixed(1)}%
+          </span>
+          <span>so'm · oylik</span>
+        </div>
+      </div>
+      <div class="kpi tilt" style="--g: var(--grad-3)">
+        <div class="kpi-spot"></div><div class="kpi-icon">☎</div>
+        <p class="kpi-title">Navbatdagi qo'ng'iroqlar</p>
+        <p class="kpi-value">${pending.length}</p>
+        <div class="kpi-meta">
+          <span class="chip ${pending.some(r => r.priority==='urgent') ? 'chip-neg' : 'chip-info'}">
+            ${pending.filter(r=>r.priority==='urgent'||r.priority==='high').length} ta muhim
+          </span>
+          <span>Mijoz so'rovlari</span>
+        </div>
+      </div>
+      <div class="kpi tilt" style="--g: var(--grad-1)">
+        <div class="kpi-spot"></div><div class="kpi-icon">✦</div>
+        <p class="kpi-title">Sizning bonusingiz</p>
+        <p class="kpi-value">${fmt(Math.round(kpi.bonus / 1_000_000))} mln</p>
+        <div class="kpi-meta">
+          <span class="chip ${kpi.growth >= kpi.target ? 'chip-pos' : 'chip-warn'}">
+            ${kpi.growth >= kpi.target ? '✓ Maqsadda' : 'Maqsadgacha ' + (kpi.target - kpi.growth).toFixed(1) + '%'}
+          </span>
+          <span>so'm · avto-hisob</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="b2b-grid">
+      <!-- LEFT: Call requests queue -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Mijoz qo'ng'iroq so'rovlari</h3>
+            <p class="sub">"Menejerga ulaning" tugmasi orqali · jonli navbat</p>
+          </div>
+          <span class="chip chip-warn"><span class="status-dot sd-amber"></span> ${pending.length} kutilmoqda</span>
+        </div>
+        <div class="activity-list b2b-req-list">${requestsHtml}</div>
+      </div>
+
+      <!-- RIGHT: Selected client profile + KPI chart -->
+      <div class="card">
+        <div class="card-head">
+          <div style="display:flex; align-items:center; gap:14px">
+            <div class="avatar-sm" style="width:48px; height:48px; font-size:16px; background: var(--grad-${client.grad})">${client.init}</div>
+            <div>
+              <h3>${client.name}</h3>
+              <p class="sub">${client.company} ·
+                <span class="chip" style="background: ${segMeta.color}22; color: ${segMeta.color}; border:0; font-size:10px">${client.segment}</span>
+                · ${client.id}
+              </p>
+            </div>
+          </div>
+          <button class="cta-btn">☎ Bog'lanish</button>
+        </div>
+
+        <div class="b2b-profile">
+          <div class="b2b-row">
+            <span class="muted">Maxsus ehtiyojlar</span>
+            <strong>${client.needs}</strong>
+          </div>
+          <div class="b2b-row">
+            <span class="muted">Ideal narx shkalasi</span>
+            <strong>${client.idealPrice}</strong>
+          </div>
+          <div class="b2b-row">
+            <span class="muted">Oxirgi bog'lanish</span>
+            <strong>${client.lastContact}</strong>
+          </div>
+          <div class="b2b-row">
+            <span class="muted">Oylik o'sish</span>
+            <strong>${cgChip} (${client.prevVolume} → ${client.currVolume} ton)</strong>
+          </div>
+        </div>
+
+        <div class="card-head" style="margin-top: 14px; padding: 0">
+          <div>
+            <h3 style="font-size: 14px">Yuk hajmi · 12 oylik dinamika</h3>
+            <p class="sub">Ton · o'tgan yildan beri</p>
+          </div>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--c-violet)"></span> Hajm</span>
+        </div>
+        <div class="chart-area" style="height: 140px">
+          <div class="bars">${barsHtml}</div>
+        </div>
+        <div class="chart-x">${xHtml}</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 18px">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Avtomatik KPI hisoblovchi</h3>
+            <p class="sub">Portfeldagi har bir mijozning oylik o'sishi sizning bonusingizga qo'shiladi</p>
+          </div>
+        </div>
+        <div class="b2b-kpi">
+          <div class="b2b-kpi-row">
+            <span class="muted">Bazaviy bonus</span>
+            <strong>${fmt(mgr.baseBonus)} so'm</strong>
+          </div>
+          <div class="b2b-kpi-row">
+            <span class="muted">Portfel o'sishi (${kpi.growth.toFixed(2)}%)</span>
+            <strong style="color: var(--c-mint)">+ ${fmt(Math.round(Math.max(0, kpi.growth) * mgr.kpiPerPercent))} so'm</strong>
+          </div>
+          <div class="b2b-kpi-row b2b-kpi-total">
+            <span><strong>Jami bonus</strong></span>
+            <strong style="font-size: 18px; background: var(--grad-1); -webkit-background-clip: text; background-clip: text; color: transparent">${fmt(Math.round(kpi.bonus))} so'm</strong>
+          </div>
+          <div class="b2b-progress">
+            <div class="muted" style="font-size: 11px; margin-bottom: 6px">Maqsad: ${kpi.target}% portfel o'sishi</div>
+            <div class="bar-line" style="--g: var(--grad-1)">
+              <span style="width: ${Math.min(100, (kpi.growth / kpi.target) * 100).toFixed(0)}%"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Top 6 o'sayotgan mijozlar</h3>
+            <p class="sub">Oylik o'sish bo'yicha tartibda</p>
+          </div>
+        </div>
+        <div class="activity-list">${rankedHtml}</div>
+      </div>
+    </div>
+  `;
+};
+
+// Interaktiv yordamchilar
+function selectB2BClient(id) {
+  window._b2bSelected = id;
+  if (typeof PAGES.b2b === 'function') {
+    const host = document.getElementById('pageHost');
+    if (host) host.innerHTML = PAGES.b2b();
+  }
+}
+function resolveB2BRequest(reqId) {
+  const r = CRM.callRequests.find(x => x.id === reqId);
+  if (!r) return;
+  r.status = 'resolved';
+  if (window.toast) window.toast(`So'rov ${reqId} — qo'ng'iroq amalga oshirildi`);
+  selectB2BClient(window._b2bSelected || r.clientId);
+}
+
+// =========================================================
 // EMPLOYEES
 // =========================================================
 PAGES.employees = function () {

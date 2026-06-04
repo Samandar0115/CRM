@@ -10,8 +10,22 @@ Logistika call markazi uchun to‘liq CRM tizimi. 4 bo‘lim (Logistika, Call ma
 - **Call markaz** — operatorlar holati, qo‘ng‘iroqlar jurnali, soatlik dinamika, baholar.
 - **IT bo‘limi** — tizim xizmatlari monitoring, uptime, mutaxassislar.
 - **Moliya** — daromad/xarajat dinamikasi, to‘lov tarkibi, hisob-fakturalar.
+- **B2B Key Accounts** — menejerga biriktirilgan VIP mijozlar portfeli. Mijozdan kelayotgan "qo‘ng‘iroq qiling" so‘rovlari navbati, har bir mijozning oylik yuk hajmi dinamikasi, segment (Platinum / Gold / Silver), maxsus ehtiyojlari va ideal narx shkalasi. Portfel o‘sishiga qarab menejer bonusi avtomatik hisoblanadi.
 - **Hodimlar** — bo‘limlar kesimida, samaradorlik ko‘rsatkichlari bilan.
 - **Hisobotlar va sozlamalar** — PDF/Excel eksport, integratsiyalar, tema almashtirish.
+
+## B2B Key Account moduli
+
+`assets/js/data.js` ichida B2B uchun quyidagi "jadvallar" tayyorlangan:
+
+- `b2bClients` — VIP mijozlar (kompaniya, segment, maxsus ehtiyojlar, ideal narx, oldingi/joriy oy hajmi va aylanmasi).
+- `callRequests` — mijoz "Menejerga qo‘ng‘iroq qiling" tugmasini bosganda navbatga tushadigan so‘rovlar (`pending` / `resolved`).
+- `b2bManager` — menejer profili va KPI formulasi (bazaviy bonus, har 1% o‘sish uchun qo‘shimcha bonus, oylik maqsad).
+- `b2bSegments` — segment bo‘yicha ranglar va bonus koeffitsiyentlari.
+
+Yordamchi funksiyalar: `b2bGrowthPct`, `b2bPortfolioGrowth`, `b2bRevenueTotals`, `b2bManagerBonus`, `b2bPendingRequests`, `b2bClientById`.
+
+Sahifa: chap tomonda — qo‘ng‘iroq so‘rovlari navbati ("☎ Qo‘ng‘iroq" tugmasi so‘rovni `resolved` ga o‘tkazadi). O‘ng tomonda — tanlangan mijozning profili, ehtiyojlari, ideal narxi va 12 oylik hajm dinamikasi grafigi. Pastda — avtomatik KPI hisoblovchi (bazaviy bonus + portfel o‘sish foiziga proporsional bonus) va eng tez o‘sayotgan top 6 mijoz.
 
 ## Stil va effektlar
 
