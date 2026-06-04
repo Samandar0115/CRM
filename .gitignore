@@ -4,3 +4,14 @@ node_modules/
 .idea/
 *.log
 dist/
+
+# Netlify
+.netlify/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Local config overrides
+assets/js/config.local.js

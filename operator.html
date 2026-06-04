@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogiFlow CRM — Logistika Call Markazi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <!-- Animated background blobs -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader" class="loader">
+    <div class="loader-cube">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+    <p class="loader-text">LogiFlow CRM yuklanmoqda…</p>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="bm-dot bm-dot-1"></span>
+          <span class="bm-dot bm-dot-2"></span>
+          <span class="bm-dot bm-dot-3"></span>
+        </div>
+        <div class="brand-text">
+          <h1>LogiFlow</h1>
+          <p>Logistika CRM</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <p class="nav-label">Asosiy</p>
+        <a class="nav-item active" data-page="dashboard" href="#dashboard">
+          <span class="nav-icon">◈</span><span>Boshqaruv paneli</span>
+        </a>
+        <a class="nav-item" data-page="tickets" href="#tickets">
+          <span class="nav-icon">✦</span><span>Murojaatlar</span>
+          <span class="badge badge-hot">12</span>
+        </a>
+
+        <p class="nav-label">Bo'limlar</p>
+        <a class="nav-item" data-page="logistics" href="#logistics">
+          <span class="nav-icon">⊛</span><span>Logistika</span>
+        </a>
+        <a class="nav-item" data-page="callcenter" href="#callcenter">
+          <span class="nav-icon">⊕</span><span>Call markaz</span>
+        </a>
+        <a class="nav-item" data-page="it" href="#it">
+          <span class="nav-icon">⊡</span><span>IT bo'limi</span>
+        </a>
+        <a class="nav-item" data-page="finance" href="#finance">
+          <span class="nav-icon">⊜</span><span>Moliya</span>
+        </a>
+        <a class="nav-item" data-page="b2b" href="#b2b">
+          <span class="nav-icon">♛</span><span>B2B Key Accounts</span>
+          <span class="badge badge-hot" id="b2bBadge" style="display:none"></span>
+        </a>
+
+        <p class="nav-label">Boshqaruv</p>
+        <a class="nav-item" data-page="employees" href="#employees">
+          <span class="nav-icon">⊞</span><span>Hodimlar</span>
+        </a>
+        <a class="nav-item" data-page="reports" href="#reports">
+          <span class="nav-icon">⊟</span><span>Hisobotlar</span>
+        </a>
+        <a class="nav-item" data-page="settings" href="#settings">
+          <span class="nav-icon">⊙</span><span>Sozlamalar</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div style="display:flex; gap:8px; margin-bottom: 10px">
+          <a class="ghost-btn" href="/" style="flex:1; text-align:center; font-size:11px">↗ Mijoz</a>
+          <a class="ghost-btn" href="/admin" style="flex:1; text-align:center; font-size:11px">↗ Admin</a>
+        </div>
+        <div class="user-card">
+          <div class="user-ava" aria-hidden="true">AS</div>
+          <div class="user-info">
+            <strong>Abdullayev S.</strong>
+            <span>Bosh administrator</span>
+          </div>
+          <button class="user-dot" title="Profil"><span></span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Topbar -->
+      <header class="topbar glass">
+        <div class="search">
+          <span class="search-icon">⌕</span>
+          <input type="text" placeholder="Murojaat, hodim, buyurtma yoki yo'nalish qidiring…" />
+          <kbd>Ctrl + K</kbd>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" title="Yangiliklar">
+            <span>◉</span>
+            <span class="pulse"></span>
+          </button>
+          <button class="icon-btn" title="Bildirishnomalar">
+            <span>♨</span>
+            <span class="badge-dot"></span>
+          </button>
+          <button class="icon-btn theme-toggle" id="themeBtn" title="Mavzu">
+            <span>☼</span>
+          </button>
+          <div class="divider"></div>
+          <button class="cta-btn" id="newTicketBtn">
+            <span>+ Yangi murojaat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Marquee strip -->
+      <div class="marquee">
+        <div class="marquee-track">
+          <span>🚛 Toshkent → Samarqand yo'nalishida 14 ta yuk yo'lda</span>
+          <span>📞 Bugun 287 ta qo'ng'iroq qabul qilindi</span>
+          <span>💼 Moliya bo'limi 24 soatda 1.2 mlrd so'm aylanma</span>
+          <span>🖥 IT bo'limi 3 ta murojaatni hal qildi</span>
+          <span>⚡ O'rtacha javob tezligi — 4 daqiqa 12 soniya</span>
+          <span>🌍 4 ta filial onlayn, 100 hodim faol</span>
+          <span>🚛 Toshkent → Samarqand yo'nalishida 14 ta yuk yo'lda</span>
+          <span>📞 Bugun 287 ta qo'ng'iroq qabul qilindi</span>
+          <span>💼 Moliya bo'limi 24 soatda 1.2 mlrd so'm aylanma</span>
+          <span>🖥 IT bo'limi 3 ta murojaatni hal qildi</span>
+        </div>
+      </div>
+
+      <!-- Page container -->
+      <section class="page-host" id="pageHost"></section>
+    </main>
+  </div>
+
+  <!-- Modal: New Ticket -->
+  <div class="modal" id="ticketModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass-strong">
+      <div class="modal-head">
+        <h3>Yangi murojaat yaratish</h3>
+        <button class="modal-x" data-close>×</button>
+      </div>
+      <form class="modal-body" id="ticketForm">
+        <div class="form-row">
+          <label>Sarlavha</label>
+          <input type="text" name="title" placeholder="Qisqacha tushuntiring…" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Qaysi bo'limdan</label>
+            <select name="from" required>
+              <option value="callcenter">Call markaz</option>
+              <option value="logistics">Logistika</option>
+              <option value="it">IT bo'limi</option>
+              <option value="finance">Moliya</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Qaysi bo'limga uzatiladi</label>
+            <select name="to" required>
+              <option value="logistics">Logistika</option>
+              <option value="it">IT bo'limi</option>
+              <option value="finance">Moliya</option>
+              <option value="callcenter">Call markaz</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Muhimlik darajasi</label>
+            <select name="priority">
+              <option value="low">Past</option>
+              <option value="medium" selected>O'rta</option>
+              <option value="high">Yuqori</option>
+              <option value="urgent">Shoshilinch</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Mijoz / manba</label>
+            <input type="text" name="client" placeholder="Mijoz ismi yoki ID" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Tafsilot</label>
+          <textarea name="desc" rows="4" placeholder="Murojaatning to'liq tafsilotini yozing…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="ghost-btn" data-close>Bekor qilish</button>
+          <button type="submit" class="cta-btn">Murojaatni yaratish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Templates for pages -->
+  <template id="tpl-dashboard"></template>
+  <template id="tpl-tickets"></template>
+  <template id="tpl-logistics"></template>
+  <template id="tpl-callcenter"></template>
+  <template id="tpl-it"></template>
+  <template id="tpl-finance"></template>
+  <template id="tpl-b2b"></template>
+  <template id="tpl-employees"></template>
+  <template id="tpl-reports"></template>
+  <template id="tpl-settings"></template>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

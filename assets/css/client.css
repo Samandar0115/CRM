@@ -1,0 +1,107 @@
+/* =========================================================
+   LogiFlow — Mijoz kabineti uchun maxsus uslublar
+========================================================= */
+
+.client-body { min-height: 100vh; }
+
+.client-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px; margin: 18px;
+  border-radius: 22px; gap: 24px;
+}
+.client-nav {
+  display: flex; gap: 6px; padding: 6px;
+  background: var(--card-2); border-radius: 100px;
+}
+.nav-pill {
+  padding: 8px 16px; border-radius: 100px;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  color: var(--ink-soft); transition: all .25s ease;
+}
+.nav-pill:hover { color: var(--ink); }
+.nav-pill.active {
+  background: var(--grad-1); color: #fff;
+  box-shadow: 0 8px 20px rgba(107,91,255,.32);
+}
+.client-actions { display: flex; gap: 10px; align-items: center; }
+
+.client-main { padding: 0 18px 24px; max-width: 1240px; margin: 0 auto; }
+
+/* Login */
+.client-login {
+  min-height: 60vh; display: flex; align-items: center; justify-content: center;
+  padding: 40px 18px;
+}
+.login-card {
+  max-width: 420px; width: 100%; padding: 32px;
+  text-align: left;
+}
+.login-card h2 { margin-bottom: 8px; }
+.login-hint code {
+  background: var(--card-2); padding: 2px 6px; border-radius: 6px;
+  font-size: 11px; font-family: 'Space Grotesk', monospace;
+}
+
+/* Hero */
+.client-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 28px;
+}
+.client-hero h2 { font-size: 28px; margin-top: 4px; }
+.client-meta { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+.call-btn {
+  display: flex; align-items: center; gap: 14px; padding: 18px 24px !important;
+  border-radius: 18px !important;
+}
+.call-btn small {
+  display: block; font-size: 11px; font-weight: 400; opacity: .85; margin-top: 2px;
+}
+.call-ico {
+  font-size: 28px; line-height: 1;
+  background: rgba(255,255,255,.18); padding: 12px;
+  border-radius: 14px; backdrop-filter: blur(6px);
+}
+
+/* Shipments */
+.shipments-list {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ship-card {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 14px;
+  align-items: center; padding: 16px;
+  background: var(--card-2); border-radius: 14px;
+  transition: all .25s ease; cursor: pointer;
+}
+.ship-card:hover { transform: translateX(2px); border-color: var(--line); }
+.ship-id { font-family: 'Space Grotesk', monospace; font-weight: 700; }
+.ship-route { font-weight: 600; margin-top: 2px; }
+.ship-meta { color: var(--ink-soft); font-size: 12px; margin-top: 4px; }
+.ship-progress { width: 140px; }
+
+/* Quick actions */
+.quick-actions {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+}
+.quick {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px; background: var(--card-2); border: 0;
+  border-radius: 14px; cursor: pointer; text-align: left;
+  transition: all .3s cubic-bezier(.2,.7,.2,1); color: var(--ink);
+}
+.quick:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(107,91,255,.18); }
+.quick small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.quick-ico {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 18px; color: #fff; font-weight: 700;
+  box-shadow: 0 8px 18px rgba(0,0,0,.12);
+}
+
+@media (max-width: 920px) {
+  .client-header { flex-wrap: wrap; padding: 14px 18px; }
+  .client-hero { flex-direction: column; align-items: stretch; }
+  .quick-actions { grid-template-columns: 1fr 1fr; }
+  .ship-card { grid-template-columns: 1fr; }
+  .ship-progress { width: 100%; }
+}

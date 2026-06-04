@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogiFlow — Admin paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/client.css" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+<body class="client-body">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <header class="client-header glass">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="bm-dot bm-dot-1"></span>
+        <span class="bm-dot bm-dot-2"></span>
+        <span class="bm-dot bm-dot-3"></span>
+      </div>
+      <div class="brand-text">
+        <h1>LogiFlow</h1>
+        <p>Admin paneli</p>
+      </div>
+    </div>
+    <nav class="client-nav">
+      <a href="#overview" class="nav-pill active" data-section="overview">Umumiy</a>
+      <a href="#managers" class="nav-pill" data-section="managers">Menejerlar</a>
+      <a href="#clients" class="nav-pill" data-section="clients">Mijozlar</a>
+      <a href="#bot" class="nav-pill" data-section="bot">Bot</a>
+      <a href="#settings" class="nav-pill" data-section="settings">Sozlamalar</a>
+    </nav>
+    <div class="client-actions">
+      <a href="/operator" class="ghost-btn">↗ Operator panel</a>
+      <a href="/" class="ghost-btn">↗ Mijoz sayti</a>
+    </div>
+  </header>
+
+  <main class="client-main">
+    <div id="adminApp">
+      <div class="empty"><p>Yuklanmoqda…</p></div>
+    </div>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

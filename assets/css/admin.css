@@ -1,0 +1,64 @@
+/* =========================================================
+   Admin paneli — qo'shimcha uslublar
+========================================================= */
+
+.admin-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.admin-table th {
+  text-align: left; padding: 12px 14px;
+  background: var(--card-2); font-weight: 600; color: var(--ink-soft);
+  font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+}
+.admin-table td {
+  padding: 14px; border-top: 1px solid var(--line);
+}
+.admin-table tr:hover td { background: var(--card-2); }
+
+.bot-status {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+}
+.bot-stat {
+  padding: 18px; background: var(--card-2);
+  border-radius: 14px;
+}
+.bot-stat-label {
+  font-size: 11px; color: var(--ink-soft); text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.bot-stat-value {
+  font-size: 26px; font-weight: 700; margin-top: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.bot-cmd {
+  background: var(--card-2); padding: 10px 14px; border-radius: 10px;
+  font-family: 'Space Grotesk', monospace; font-size: 12px;
+  display: block; margin-top: 8px; overflow-x: auto; white-space: nowrap;
+}
+
+.admin-form { display: grid; gap: 14px; max-width: 520px; }
+
+.env-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--card-2); border-radius: 12px;
+  gap: 12px;
+}
+.env-row code {
+  font-family: 'Space Grotesk', monospace; font-size: 12px;
+  background: transparent; padding: 0;
+}
+
+.admin-form .form-row label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--ink-soft); margin-bottom: 6px;
+}
+.admin-form input[type="text"],
+.admin-form input[type="password"],
+.admin-form input[type="email"] {
+  width: 100%;
+}
+
+@media (max-width: 920px) {
+  .bot-status { grid-template-columns: 1fr; }
+  .env-row { flex-direction: column; align-items: stretch; }
+}

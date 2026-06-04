@@ -1,0 +1,37 @@
+# =====================================================
+# LogiFlow CRM — Netlify konfiguratsiyasi
+# =====================================================
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Bog'liqliklar Netlify Functions ichida package.json orqali aniqlanadi
+
+# Foydalanuvchiga qulay URL'lar
+[[redirects]]
+  from = "/operator"
+  to = "/operator.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+# Qisqa API yo'llari
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# Xavfsizlik sarlavhalari
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
