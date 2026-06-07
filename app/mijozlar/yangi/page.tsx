@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import CustomerForm from "@/components/CustomerForm";
-import { addCustomer, addInteraction, useAppData, useHydrated } from "@/lib/storage";
+import { addCustomer, addInteraction, useHydrated } from "@/lib/storage";
+import { useCurrentUser } from "@/lib/auth";
 
 export default function NewCustomerPage() {
   const router = useRouter();
-  const data = useAppData();
   const hydrated = useHydrated();
+  const user = useCurrentUser();
 
   if (!hydrated) return <div className="text-slate-500">Yuklanmoqda...</div>;
 
@@ -20,14 +21,14 @@ export default function NewCustomerPage() {
       />
       <div className="card p-6 max-w-5xl">
         <CustomerForm
-          initial={{ assignedOperatorId: data.currentOperatorId }}
+          initial={{ assignedOperatorId: user?.id }}
           submitLabel="Mijozni qo'shish"
           onCancel={() => router.push("/mijozlar")}
           onSubmit={(v) => {
             const c = addCustomer(v);
             addInteraction(c.id, {
               type: "izoh",
-              operatorId: data.currentOperatorId,
+              operatorId: user?.id,
               outcome: "Mijoz tizimga qo'shildi",
             });
             router.push(`/mijozlar/${c.id}`);

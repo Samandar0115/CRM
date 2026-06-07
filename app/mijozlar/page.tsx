@@ -91,9 +91,14 @@ function CustomersListInner() {
           filtered.length !== data.customers.length ? ` (jami ${data.customers.length})` : ""
         }`}
         action={
-          <Link href="/mijozlar/yangi" className="btn-primary">
-            + Yangi mijoz
-          </Link>
+          <>
+            <Link href="/mijozlar/import" className="btn-secondary">
+              ⬆ Excel'dan import
+            </Link>
+            <Link href="/mijozlar/yangi" className="btn-primary">
+              + Yangi mijoz
+            </Link>
+          </>
         }
       />
 

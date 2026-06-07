@@ -4,8 +4,8 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import type { AppData, Customer, Employee, Interaction } from "./types";
 import { defaultAppData } from "./seed";
 
-const STORAGE_KEY = "ipost_vip_crm_v1";
-const DATA_VERSION = 1;
+const STORAGE_KEY = "ipost_vip_crm_v2";
+const DATA_VERSION = 2;
 
 let cache: AppData | null = null;
 const listeners = new Set<() => void>();
@@ -21,7 +21,41 @@ function readFromStorage(): AppData {
     }
     const parsed = JSON.parse(raw) as AppData;
     if (!parsed.version || parsed.version < DATA_VERSION) {
-      return { ...defaultAppData(), ...parsed, version: DATA_VERSION };
+      const seed = defaultAppData();
+      const seedById = new Map(seed.employees.map((e) => [e.id, e]));
+      const employees = (parsed.employees ?? []).map((e: Employee & { username?: string; passwordHash?: string }) => {
+        if (e.username && e.passwordHash) return e;
+        const seeded = seedById.get(e.id);
+        if (seeded) {
+          return {
+            ...e,
+            username: seeded.username,
+            passwordHash: seeded.passwordHash,
+            mustChangePassword: true,
+          };
+        }
+        const fallbackUser = (e.name || "user")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "")
+          .slice(0, 16) || `user${Math.random().toString(36).slice(2, 6)}`;
+        return {
+          ...e,
+          username: fallbackUser,
+          passwordHash:
+            "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+          mustChangePassword: true,
+        };
+      });
+      const seededNotInParsed = seed.employees.filter(
+        (s) => !employees.some((e: Employee) => e.id === s.id)
+      );
+      return {
+        ...seed,
+        ...parsed,
+        employees: [...employees, ...seededNotInParsed],
+        session: undefined,
+        version: DATA_VERSION,
+      };
     }
     return parsed;
   } catch {
@@ -145,6 +179,14 @@ export function addEmployee(input: Omit<Employee, "id" | "createdAt">): Employee
   return employee;
 }
 
+export function isUsernameTaken(username: string, exceptId?: string): boolean {
+  const u = username.trim().toLowerCase();
+  const data = ensureCache();
+  return data.employees.some(
+    (e) => e.username.toLowerCase() === u && e.id !== exceptId
+  );
+}
+
 export function updateEmployee(id: string, patch: Partial<Employee>) {
   setAppData((prev) => ({
     ...prev,
@@ -162,9 +204,6 @@ export function deleteEmployee(id: string) {
   }));
 }
 
-export function setCurrentOperator(id: string | undefined) {
-  setAppData((prev) => ({ ...prev, currentOperatorId: id }));
-}
 
 export function exportJSON(): string {
   return JSON.stringify(ensureCache(), null, 2);

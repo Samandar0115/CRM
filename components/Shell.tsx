@@ -1,28 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import OperatorSwitcher from "./OperatorSwitcher";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import UserMenu from "./UserMenu";
 import TopSearch from "./TopSearch";
-import { useHydrated } from "@/lib/storage";
+import { useAppData, useHydrated } from "@/lib/storage";
 
 const NAV = [
   { href: "/", label: "Boshqaruv paneli", icon: HomeIcon },
   { href: "/mijozlar", label: "Mijozlar", icon: UsersIcon },
-  { href: "/xodimlar", label: "Xodimlar", icon: BadgeIcon },
+  { href: "/xodimlar", label: "Xodimlar", icon: BadgeIcon, managerOnly: true },
   { href: "/skript", label: "Skript", icon: PhoneIcon },
   { href: "/muammolar", label: "Muammolar", icon: AlertIcon },
   { href: "/shablonlar", label: "Shablonlar", icon: NoteIcon },
   { href: "/raqobat", label: "Raqobat", icon: GemIcon },
   { href: "/kafolat", label: "Kafolat", icon: ShieldIcon },
-  { href: "/sozlamalar", label: "Sozlamalar", icon: CogIcon },
+  { href: "/sozlamalar", label: "Sozlamalar", icon: CogIcon, managerOnly: true },
 ];
+
+const PUBLIC_PATHS = ["/login"];
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
   const hydrated = useHydrated();
+  const data = useAppData();
+  const [open, setOpen] = useState(false);
+
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const isAuthenticated = !!data.session?.userId;
+  const currentUser = data.employees.find((e) => e.id === data.session?.userId);
+  const isManager = currentUser?.role === "manager";
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!isAuthenticated && !isPublic) {
+      router.replace("/login");
+    } else if (isAuthenticated && isPublic) {
+      router.replace("/");
+    } else if (
+      isAuthenticated &&
+      currentUser?.mustChangePassword &&
+      pathname !== "/parol"
+    ) {
+      router.replace("/parol?must=1");
+    }
+  }, [hydrated, isAuthenticated, isPublic, currentUser, pathname, router]);
+
+  // Public route — no shell
+  if (isPublic) {
+    return <>{children}</>;
+  }
+
+  // Not yet hydrated or auth check pending
+  if (!hydrated || !isAuthenticated || !currentUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#eef4ee" }}>
+        <div className="text-slate-400 text-sm">Yuklanmoqda...</div>
+      </div>
+    );
+  }
+
+  const visibleNav = NAV.filter((n) => !n.managerOnly || isManager);
 
   return (
     <div className="flex min-h-screen" style={{ background: "#eef4ee" }}>
@@ -33,7 +73,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed lg:sticky lg:top-3 lg:ml-3 lg:my-3 z-40 lg:z-auto h-screen lg:h-[calc(100vh-1.5rem)] w-64 bg-white border border-slate-200/70 lg:rounded-2xl flex flex-col transition-transform shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
@@ -52,7 +91,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto py-3 px-2.5">
-          {NAV.map((item) => {
+          {visibleNav.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             const Icon = item.icon;
@@ -71,11 +110,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="px-3 py-3 border-t border-slate-100">
-          {hydrated ? <OperatorSwitcher /> : <div className="h-12" />}
+          <UserMenu />
         </div>
       </aside>
 
-      {/* Main */}
       <div className="flex-1 min-w-0 flex flex-col lg:p-3">
         <header className="lg:hidden sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center gap-3">
           <button
@@ -87,7 +125,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <div className="font-semibold">iPost VIP CRM</div>
+          <div className="font-semibold flex-1">iPost VIP CRM</div>
+          <div className="text-xs text-slate-500">{currentUser.name}</div>
         </header>
         <div className="hidden lg:flex items-center gap-3 px-1 pb-3">
           <TopSearch />
@@ -98,10 +137,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
-}
-
-function OperatorChip() {
-  return null;
 }
 
 function HomeIcon(props: React.SVGProps<SVGSVGElement>) {

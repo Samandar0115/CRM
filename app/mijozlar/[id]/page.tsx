@@ -276,7 +276,7 @@ export default function CustomerDetailPage() {
       {/* Log modal */}
       <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Aloqa yozuvi qo'shish" size="lg">
         <InteractionForm
-          defaultOperatorId={data.currentOperatorId}
+          defaultOperatorId={data.session?.userId}
           onCancel={() => setLogOpen(false)}
           onSubmit={(values) => {
             addInteraction(customer.id, values);

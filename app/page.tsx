@@ -78,9 +78,14 @@ export default function DashboardPage() {
         title="Boshqaruv paneli"
         subtitle="Bugungi ish tasviri va xodimlar yuklamasi"
         action={
-          <Link href="/mijozlar/yangi" className="btn-primary">
-            + Yangi mijoz
-          </Link>
+          <>
+            <Link href="/mijozlar/import" className="btn-secondary">
+              ⬆ Excel import
+            </Link>
+            <Link href="/mijozlar/yangi" className="btn-primary">
+              + Yangi mijoz
+            </Link>
+          </>
         }
       />
 

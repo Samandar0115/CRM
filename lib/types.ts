@@ -31,6 +31,9 @@ export interface Employee {
   id: string;
   name: string;
   role: EmployeeRole;
+  username: string;
+  passwordHash: string;
+  mustChangePassword?: boolean;
   phone?: string;
   active: boolean;
   createdAt: string;
@@ -71,9 +74,14 @@ export interface Customer {
   updatedAt: string;
 }
 
+export interface SessionInfo {
+  userId: string;
+  loginAt: string;
+}
+
 export interface AppData {
   customers: Customer[];
   employees: Employee[];
-  currentOperatorId?: string;
+  session?: SessionInfo;
   version: number;
 }
