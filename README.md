@@ -1,61 +1,79 @@
-# LogiFlow CRM
+# iPost VIP CRM
 
-Logistika call markazi uchun to‘liq CRM tizimi. 4 bo‘lim (Logistika, Call markaz, IT, Moliya), ~100 hodim uchun mo‘ljallangan, 2–3 yillik foydalanish davriga rejalashtirilgan.
+VIP mijozlarga xizmat ko'rsatish tizimi — kompaniyadan ketgan yoki norozi mijozlarni qaytarish, ularga professional xizmat ko'rsatish va har bir mijoz haqida to'liq ma'lumot olib borish uchun mo'ljallangan ichki CRM.
 
 ## Asosiy imkoniyatlar
 
-- **Boshqaruv paneli** — real-vaqt KPI, dinamika grafiklari, faollik tasmasi.
-- **Murojaatlar markazi (Kanban)** — bo‘limlararo muammolarni o‘tkazish: Call markaz → Logistika → IT → Moliya. Holatlar: Yangi → Bajarilmoqda → Tekshiruvda → Yakunlangan.
-- **Logistika** — yo‘nalishlar xaritasi, yuk jo‘natmalari, transport va haydovchilar reytingi.
-- **Call markaz** — operatorlar holati, qo‘ng‘iroqlar jurnali, soatlik dinamika, baholar.
-- **IT bo‘limi** — tizim xizmatlari monitoring, uptime, mutaxassislar.
-- **Moliya** — daromad/xarajat dinamikasi, to‘lov tarkibi, hisob-fakturalar.
-- **Hodimlar** — bo‘limlar kesimida, samaradorlik ko‘rsatkichlari bilan.
-- **Hisobotlar va sozlamalar** — PDF/Excel eksport, integratsiyalar, tema almashtirish.
-
-## Stil va effektlar
-
-- Minimalistik dizayn, lekin boy effektlar bilan
-- **3D animatsiyalar**: yuklash kubi, kartochkalar hover’da tilt (parallaks)
-- **Glassmorphism**: shaffof sidebar, topbar, modal, kartochkalar
-- **Marquee** tasmasi (yuqorida real-vaqt holat satrlari)
-- Ranglar kombinatsiyasi (binafsha + pushti + marjon + amber + mint + teal)
-- Hover effektlari: tugmalarda shimmer, ikonkalarda burilish, kanban kartochkalarida ko‘tarilish
-- Yorug‘ va qorong‘i mavzular
+- 👥 **Mijozlar bazasi** — to'liq profil: aloqa, viloyat, manzil, holati, biriktirilgan operator, qayta qo'ng'iroq sanasi, buyurtma boshlash sanasi.
+- 🎯 **Operatorlar tizimi** — 1 boshqaruvchi + 4 operator (boshlang'ich), istalgancha qo'shish/o'chirish.
+- 📋 **Holat (status) jarayoni** — Yangi → Bog'landim → Qayta qo'ng'iroq → Buyurtma boshladi → Doimiy mijoz (yoki Rad etdi).
+- 📞 **Aloqa tarixi (timeline)** — har bir qo'ng'iroq, SMS, Telegram va izoh xronologik tartibda. Xodim, skript bosqichi, natija, batafsil izoh.
+- 📦 **Xizmat detallari** — qaysi ilovalarni o'rgatish kerak (Telegram bot, Payme, iPost web/mobile, tracking kanal), qaysi filialdan oladi, yetkazib berish usuli (ombor / RS / filial / kuryer), tarif rejasi.
+- 💎 **VIP konteksti** — avvalgi raqobatchi, muammo turi (7 ta turdan tanlanadi), taklif qilingan bonus.
+- 📞 **Qo'ng'iroq skripti** — 7 bosqichli professional dialog + filtr mexanizmi (8 texnika).
+- ⚠️ **Muammolar bazasi** — 7 asosiy muammo turi, mijoz signallari, harakat rejasi, kafolat matni.
+- 📝 **Tayyor shablonlar** — Telegram/SMS uchun nusxa olinadigan matnlar.
+- 💎 **Raqobatchilar bilan taqqoslama** — narx, filiallar, dostavka, limit va h.k.
+- ⭐ **VIP kafolat kartasi** — har bir muammoga aniq kafolat va muddat.
+- 💾 **Ma'lumot eksport/import** — JSON sifatida zaxira nusxa olish va tiklash.
 
 ## Texnologiyalar
 
-Toza HTML + CSS + Vanilla JS. Hech qanday build kerakmas, brauzerda `index.html` ni ochish kifoya.
+- **Next.js 14** (App Router) + TypeScript
+- **Tailwind CSS** — toza, minimalistik dizayn
+- **localStorage** — barcha ma'lumotlar brauzerda saqlanadi (server kerakmas)
 
 ## Ishga tushirish
 
 ```bash
-# Oddiy statik server orqali
-python3 -m http.server 8000
-# yoki
-npx serve .
+npm install
+npm run dev
 ```
 
-So‘ng `http://localhost:8000` ga kiring.
+So'ng `http://localhost:3000` ga kiring.
+
+## Vercelga deploy qilish
+
+1. Repo ni GitHub ga push qiling.
+2. [vercel.com](https://vercel.com) ga kiring, **New Project** → repo ni tanlang.
+3. Hech qanday env o'zgaruvchi shart emas. Vercel avtomatik Next.js ni aniqlaydi va build qiladi.
+4. Tugagach, ko'rsatilgan URL ga kiring va ishlatishni boshlang.
+
+## Ma'lumot saqlanishi haqida
+
+Ma'lumotlar **brauzerning localStorage** xotirasida saqlanadi:
+
+- ✅ Brauzer/kompyuter o'chirilsa ham qoladi
+- ✅ Server kerak emas, hech qanday to'lov yo'q
+- ⚠️ Boshqa brauzer/kompyuterdan kirsangiz, alohida ma'lumotlar bo'ladi
+- 💡 Bir nechta xodim birga ishlash uchun: **Sozlamalar → JSON eksport** orqali zaxira nusxa olib, boshqa kompyuterga import qiling
+
+Agar kelajakda 4 ta operator bir vaqtda real-time ulashilgan ma'lumotlar bilan ishlashi kerak bo'lsa, **Vercel KV** yoki **Supabase** ga ulanish uchun `lib/storage.ts` ni almashtirish kifoya.
 
 ## Tuzilma
 
 ```
 .
-├── index.html
-├── assets/
-│   ├── css/style.css
-│   └── js/
-│       ├── data.js     # mock ma'lumotlar
-│       ├── pages.js    # sahifalarni render qilish
-│       └── app.js      # marshrutlash va o'zaro ta'sir
+├── app/
+│   ├── page.tsx                 # Boshqaruv paneli
+│   ├── mijozlar/
+│   │   ├── page.tsx             # Ro'yxat + filtr
+│   │   ├── yangi/page.tsx       # Yangi mijoz
+│   │   └── [id]/page.tsx        # Mijoz tafsiloti + timeline
+│   ├── xodimlar/page.tsx
+│   ├── skript/page.tsx
+│   ├── muammolar/page.tsx
+│   ├── shablonlar/page.tsx
+│   ├── raqobat/page.tsx
+│   ├── kafolat/page.tsx
+│   └── sozlamalar/page.tsx
+├── components/                  # UI komponentlar
+├── lib/
+│   ├── types.ts                 # TypeScript tiplari
+│   ├── storage.ts               # localStorage + React hooks
+│   ├── constants.ts             # Holat, viloyat, tarif va h.k.
+│   ├── seed.ts                  # Boshlang'ich 5 xodim
+│   ├── scriptData.ts            # Skript va filtr ma'lumotlari
+│   └── problemsData.ts          # Muammolar, shablonlar, kafolatlar
+└── package.json
 ```
-
-## Klaviatura
-
-- `Ctrl + K` — qidiruvga fokus
-- `Esc` — modal oynani yopish
-
-## Demo hisob
-
-Bosh administrator sifatida har bir bo‘limga to‘liq kirish bor.
